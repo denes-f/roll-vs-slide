@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Roll vs Slide – Lateral Acceleration Limits</title>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 1rem;
+      background: #f5f5f5;
+      color: #222;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 0.5rem;
+    }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .controls {
+      flex: 1 1 0;
+      min-width: 280px;
+      background: #fff;
+      border-radius: 8px;
+      padding: 1rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      box-sizing: border-box;
+    }
+    .plot-wrapper {
+      flex: 1 1 0;
+      min-width: 260px;
+      background: #fff;
+      border-radius: 8px;
+      padding: 0.5rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      box-sizing: border-box;
+    }
+    .field {
+      margin-bottom: 0.75rem;
+    }
+    .field label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 0.25rem;
+    }
+    .field input[type="text"],
+    .field input[type="number"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.25rem 0.4rem;
+      font-size: 0.9rem;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+    }
+    .value-display {
+      font-size: 0.85rem;
+      color: #555;
+    }
+    .ref-note {
+      margin-top: 0.25rem;
+      font-size: 0.75rem;
+    }
+    .ref-note a {
+      color: #555;
+      text-decoration: none;
+    }
+    .ref-note a:hover {
+      text-decoration: underline;
+    }
+    .info {
+      font-size: 0.85rem;
+      margin-top: 0.75rem;
+      line-height: 1.4;
+    }
+    .info span {
+      display: block;
+      margin-top: 0.25rem;
+    }
+    .derivations {
+      flex: 2 1 0;
+      min-width: 300px;
+      background: #fff;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      box-sizing: border-box;
+    }
+    .derivations h2 {
+      font-size: 1.1rem;
+      margin-top: 0;
+      margin-bottom: 0.75rem;
+    }
+    .controls h2,
+    .plot-wrapper h2 {
+      font-size: 1.1rem;
+      margin-top: 0;
+      margin-bottom: 0.75rem;
+    }
+    .controls h2.plot-title {
+      margin-top: 1.5rem;
+    }
+    .derivations h3 {
+      font-size: 0.95rem;
+      margin-top: 0.75rem;
+      margin-bottom: 0.25rem;
+    }
+    .derivations p {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin: 0.25rem 0;
+    }
+    .derivations ul {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin: 0.25rem 0 0.5rem 1.2rem;
+      padding: 0;
+    }
+    .derivations li {
+      margin-bottom: 0.25rem;
+    }
+    .schematic {
+      margin: 0.5rem 0 1rem 0;
+    }
+    .schematic svg {
+      width: 30%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Roll vs Slide – Lateral Acceleration Limits</h1>
+  <div class="container">
+    <div class="derivations">
+      <h2>Derivation of Sliding and Rollover Limits</h2>
+      <div class="schematic">
+        <svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" aria-labelledby="schematicTitle schematicDesc" role="img">
+          <title id="schematicTitle">Simplified vehicle schematic for roll vs slide</title>
+          <desc id="schematicDesc">Rear view schematic showing track width t and center of gravity height h.</desc>
+
+          <!-- Ground line -->
+          <line x1="20" y1="160" x2="280" y2="160" stroke="#444" stroke-width="2" />
+
+          <!-- Wheels (rear view, rectangular tires) -->
+          <rect x="92" y="140" width="16" height="20" fill="none" stroke="#444" stroke-width="2" />
+          <rect x="192" y="140" width="16" height="20" fill="none" stroke="#444" stroke-width="2" />
+
+          <!-- Vehicle body (rear view) -->
+          <rect x="90" y="70" width="120" height="80" fill="#fff" stroke="#444" stroke-width="2" rx="10" ry="10" />
+
+          <!-- Center of gravity (CG) -->
+          <circle cx="150" cy="105" r="4" fill="#444" />
+          <text x="158" y="102" font-size="10" fill="#444">CG</text>
+
+          <!-- Height h arrow -->
+          <line x1="150" y1="105" x2="150" y2="160" stroke="#1f77b4" stroke-width="2" />
+          <!-- Arrowhead at bottom for h -->
+          <polygon points="145,152 155,152 150,160" fill="#1f77b4" />
+          <text x="155" y="130" font-size="11" fill="#1f77b4">h</text>
+
+          <!-- Track width t arrow (rear view, center-to-center) -->
+          <line x1="100" y1="40" x2="200" y2="40" stroke="#d62728" stroke-width="2" />
+          <!-- Arrowheads for t -->
+          <polygon points="100,36 100,44 92,40" fill="#d62728" />
+          <polygon points="200,36 200,44 208,40" fill="#d62728" />
+          <text x="140" y="35" font-size="11" fill="#d62728">t</text>
+
+          <!-- Indication of vehicle lateral direction -->
+          <text x="118" y="188" font-size="10" fill="#555">lateral direction</text>
+          <line x1="110" y1="178" x2="190" y2="178" stroke="#555" stroke-width="1.5" />
+          <polygon points="190,174 190,182 198,178" fill="#555" />
+        </svg>
+      </div>
+
+      <h3>Sliding (tire saturation) limit</h3>
+      <p>We assume a simple Coulomb friction model between tire and road. The maximum available lateral tire force is</p>
+      <p>\[ F_{y,\text{max}} = \mu\, m g \]</p>
+      <p>For steady-state cornering with lateral acceleration \(a_y\), the required lateral force on the vehicle of mass \(m\) is</p>
+      <p>\[ F_y = m a_y. \]</p>
+      <p>At the onset of sliding, the required force equals the maximum friction force:</p>
+      <p>\[ m a_y = F_{y,\text{max}} = \mu\, m g. \]</p>
+      <p>Solving for \(a_y\) gives the sliding limit as a function of friction coefficient:</p>
+      <p>\[ a_{y,\text{slide}}(\mu) = \mu g. \]</p>
+
+      <h3>Rollover (tip-over) limit</h3>
+      <p>For rollover, we use a rigid-body quasi-static tipping model, ignoring suspension kinematics and detailed load transfer. The vehicle tips about the outer wheel contact patch in a turn.</p>
+      <ul>
+        <li>Lateral inertial force: \(F_y = m a_y\), acting at the center of gravity (CG) at height \(h\) above the ground.</li>
+        <li>Weight: \(W = m g\), acting vertically downward at the CG, with a lateral lever arm of \(t/2\) from the outer wheel (where \(t\) is the track width).</li>
+      </ul>
+      <p>Taking moments about the outer wheel contact at the onset of rollover:</p>
+      <p>\[ m a_y h = m g \frac{t}{2}. \]</p>
+      <p>The mass cancels, giving</p>
+      <p>\[ a_{y,\text{roll}} = \frac{t}{2h} g. \]</p>
+      <p>This expression is independent of \(\mu\) in this simplified model, and shows how increasing CG height \(h\) or decreasing track width \(t\) lowers the rollover threshold.</p>
+
+      <h3>Which mechanism occurs first?</h3>
+      <p>For a given friction coefficient \(\mu\), we compare the two limits:</p>
+      <p>\[ a_{y,\text{slide}}(\mu) = \mu g, \qquad a_{y,\text{roll}} = \frac{t}{2h} g. \]</p>
+      <p>The crossover friction coefficient \(\mu^*\) where both limits are equal is obtained by setting these expressions equal:</p>
+      <p>\[ \mu^* g = \frac{t}{2h} g \quad \Rightarrow \quad \mu^* = \frac{t}{2h}. \]</p>
+      <p>For \(\mu < \mu^*\), the sliding limit is lower (the sliding region in the plot), and for \(\mu > \mu^*\), the rollover limit is lower (the rollover region in the plot).</p>
+    </div>
+
+    <div class="controls">
+      <h2>Input Parameters</h2>
+      <div class="field">
+        <label for="trackWidth">Track width t [m]</label>
+        <input type="number" id="trackWidth" step="0.001" value="1.703">
+        <div class="ref-note">
+          <a href="https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/brochures/range-rover/Range-Rover-Brochure-1L4602200000BGBEN01P_tcm295-930000.pdf?utm_source=chatgpt.com"
+             target="_blank" rel="noopener noreferrer">
+            Specification source (Range Rover L460 brochure)
+          </a>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>CG height h [m] (worst case loaded)</label>
+        <div class="slider-row">
+          <input type="range" id="cogHeight" min="0.6" max="1.2" step="0.01" value="0.85">
+          <span id="cogHeightValue" class="value-display">0.85 m</span>
+        </div>
+      </div>
+
+      <div class="info">
+        <strong>Derived values (current):</strong>
+        <span id="infoRollover"></span>
+        <span id="infoMuStar"></span>
+      </div>
+
+      <h2 class="plot-title">Limits vs Friction Plot</h2>
+      <div id="plot" style="width: 100%; height: 500px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const g = 9.81; // gravitational acceleration [m/s^2]
+
+    function updateInfo(ayRoll, muStar) {
+      const infoRollover = document.getElementById("infoRollover");
+      const infoMuStar = document.getElementById("infoMuStar");
+
+      infoRollover.textContent =
+        `Rollover limit a_y,roll ≈ ${ayRoll.toFixed(2)} m/s²`;
+
+      if (muStar > 0 && isFinite(muStar)) {
+        infoMuStar.textContent = `Crossover friction μ* ≈ ${muStar.toFixed(2)} (sliding first for μ < μ*, rollover first for μ > μ*).`;
+      } else {
+        infoMuStar.textContent = "Crossover friction μ* is out of range (no crossover within plotted domain).";
+      }
+    }
+
+    function updatePlot() {
+      const t = parseFloat(document.getElementById("trackWidth").value) || 1.703;
+      const h = parseFloat(document.getElementById("cogHeight").value) || 0.85;
+
+      const muMax = 1.5;   // fixed max friction coefficient
+      const ayMax = 15.0;  // fixed max plotted lateral acceleration [m/s²]
+
+      // Rollover limit a_y = (t / (2 h)) g
+      const ayRoll = (t / (2 * h)) * g;
+      const muStar = ayRoll / g; // where sliding and rollover limits intersect
+
+      updateInfo(ayRoll, muStar);
+
+      const nPoints = 400;
+      const mu = [];
+      const aySlide = [];
+
+      for (let i = 0; i < nPoints; i++) {
+        const m = (muMax * i) / (nPoints - 1);
+        mu.push(m);
+        aySlide.push(m * g);
+      }
+
+      // Sliding and rollover limit traces
+      const slideTrace = {
+        x: mu,
+        y: aySlide,
+        mode: "lines",
+        name: "Sliding limit: a_y = μ g",
+        line: { width: 2 }
+      };
+
+      const rollTrace = {
+        x: [0, muMax],
+        y: [ayRoll, ayRoll],
+        mode: "lines",
+        name: `Rollover limit: a_y ≈ ${ayRoll.toFixed(2)} m/s²`,
+        line: { dash: "dash", width: 2 }
+      };
+
+      const data = [slideTrace, rollTrace];
+
+      // --- Shaded regions ABOVE the limits where failure occurs ---
+
+      // 1) Sliding region: μ where sliding happens first (a_slide ≤ a_roll)
+      const slidingStart = 0;
+      const slidingEnd = Math.min(muStar, muMax);
+
+      if (slidingEnd > slidingStart && ayRoll <= ayMax) {
+        const aySlideStart = slidingStart * g;
+        const aySlideEnd = slidingEnd * g;
+
+        const slideRegion = {
+          x: [slidingStart, slidingEnd, slidingEnd, slidingStart],
+          y: [aySlideStart, aySlideEnd, ayMax, ayMax],
+          fill: "toself",
+          fillcolor: "rgba(31, 119, 180, 0.25)",
+          line: { width: 0 },
+          type: "scatter",
+          name: "Region where sliding occurs first",
+          showlegend: true
+        };
+        data.push(slideRegion);
+      }
+
+      // 2) Rollover region: μ where rollover happens first (a_roll < a_slide)
+      const rollingStart = Math.max(muStar, 0);
+      const rollingEnd = muMax;
+
+      if (rollingEnd > rollingStart && ayRoll <= ayMax) {
+        const rollRegion = {
+          x: [rollingStart, rollingEnd, rollingEnd, rollingStart],
+          y: [ayRoll, ayRoll, ayMax, ayMax],
+          fill: "toself",
+          fillcolor: "rgba(214, 39, 40, 0.25)",
+          line: { width: 0 },
+          type: "scatter",
+          name: "Region where rollover occurs first",
+          showlegend: true
+        };
+        data.push(rollRegion);
+      }
+
+      const layout = {
+        xaxis: {
+          title: "Friction coefficient μ",
+          range: [0, muMax]
+        },
+        yaxis: {
+          title: "Lateral acceleration a_y [m/s²]",
+          range: [0, ayMax]
+        },
+        margin: { l: 60, r: 10, t: 40, b: 50 },
+        legend: { orientation: "h", y: -0.2 },
+        hovermode: "closest"
+      };
+
+      Plotly.newPlot("plot", data, layout, { responsive: true });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const cogSlider = document.getElementById("cogHeight");
+      const cogValue = document.getElementById("cogHeightValue");
+      const inputs = ["trackWidth"];
+
+      cogSlider.addEventListener("input", () => {
+        cogValue.textContent = `${parseFloat(cogSlider.value).toFixed(2)} m`;
+        updatePlot();
+      });
+
+      inputs.forEach(id => {
+        document.getElementById(id).addEventListener("input", updatePlot);
+      });
+
+      // Initial plot
+      cogValue.textContent = `${parseFloat(cogSlider.value).toFixed(2)} m`;
+      updatePlot();
+    });
+  </script>
+</body>
+</html>
